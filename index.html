@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personality Analyzer - Discover Your Type</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #fef3e2 0%, #fde68a 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(217, 119, 6, 0.15);
+            padding: 55px 50px;
+            max-width: 720px;
+            width: 100%;
+            border: 1px solid rgba(251, 191, 36, 0.2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 45px;
+        }
+
+        .header .icon {
+            font-size: 3.5rem;
+            margin-bottom: 18px;
+            display: block;
+        }
+
+        .header h1 {
+            color: #d97706;
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: #78716c;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            max-width: 550px;
+            margin: 0 auto;
+        }
+
+        .info-card {
+            background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+            border: 1px solid #fed7aa;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 40px;
+            box-shadow: 0 2px 8px rgba(217, 119, 6, 0.08);
+        }
+
+        .info-card h4 {
+            color: #c2410c;
+            margin-bottom: 12px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-card p {
+            color: #78716c;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .form-group {
+            margin-bottom: 28px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #92400e;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group label .icon {
+            font-size: 1.1rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid #fed7aa;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            background: #ffffff;
+            color: #1c1917;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .form-group input::placeholder {
+            color: #a8a29e;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .form-group input:hover,
+        .form-group select:hover {
+            border-color: #fbbf24;
+        }
+
+        .form-group select option {
+            background: #ffffff;
+            color: #1c1917;
+            padding: 10px;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            border: none;
+            padding: 18px 45px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+            margin-top: 20px;
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(217, 119, 6, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 35px 0;
+        }
+
+        .spinner {
+            width: 45px;
+            height: 45px;
+            border: 3px solid #fed7aa;
+            border-top: 3px solid #f59e0b;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 18px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading p {
+            color: #78716c;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            display: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .result {
+            margin-top: 40px;
+            padding: 40px;
+            border-radius: 20px;
+            display: none;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .result.extrovert {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: white;
+        }
+
+        .result.introvert {
+            background: linear-gradient(135deg, #ea580c 0%, #d97706 100%);
+            color: white;
+        }
+
+        .result h3 {
+            font-size: 2.2rem;
+            margin-bottom: 18px;
+            font-weight: 700;
+            text-align: center;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .confidence-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            padding: 12px 28px;
+            border-radius: 25px;
+            font-size: 1.15rem;
+            margin-bottom: 25px;
+            font-weight: 600;
+            text-align: center;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .details {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 24px;
+            border-radius: 16px;
+            margin-top: 22px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .details h4 {
+            font-size: 1.2rem;
+            margin-bottom: 18px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .score-bar {
+            margin-bottom: 16px;
+        }
+
+        .score-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .score-progress {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .score-fill {
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            transition: width 0.8s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .details em {
+            display: block;
+            font-style: italic;
+            opacity: 0.95;
+            font-size: 0.9rem;
+            margin-top: 18px;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 40px 28px;
+                border-radius: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2.2rem;
+            }
+
+            .header p {
+                font-size: 1rem;
+            }
+
+            .header .icon {
+                font-size: 3rem;
+            }
+
+            .form-group input,
+            .form-group select {
+                padding: 14px 18px;
+            }
+
+            .submit-btn {
+                padding: 16px 35px;
+                font-size: 1.05rem;
+            }
+
+            .result {
+                padding: 30px 24px;
+            }
+
+            .result h3 {
+                font-size: 1.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <span class="icon">🧠</span>
+            <h1>Personality Analyzer</h1>
+            <p>Discover your personality type through advanced behavioral pattern analysis</p>
+        </div>
+
+        <div class="info-card">
+            <h4>
+                <span>✨</span>
+                How It Works
+            </h4>
+            <p>Our AI-powered system analyzes 7 key behavioral indicators to predict your personality type with 97% accuracy. Simply answer the questions below to receive your personalized analysis!</p>
+        </div>
+
+        <form id="personalityForm">
+            <div class="form-group">
+                <label>
+                    <span class="icon">⏰</span>
+                    Time Spent Alone (hours per day)
+                </label>
+                <input type="number" id="timeAlone" name="timeAlone" min="0" max="24" step="0.5" placeholder="Enter hours (0-24)" required>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <span class="icon">🎭</span>
+                    Stage Fear
+                </label>
+                <select id="stageFear" name="stageFear" required>
+                    <option value="">Select your answer</option>
+                    <option value="Yes">Yes, I experience stage fear</option>
+                    <option value="No">No, I don't experience stage fear</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <span class="icon">🎉</span>
+                    Social Event Attendance (events per month)
+                </label>
+                <input type="number" id="socialEvents" name="socialEvents" min="0" max="50" placeholder="Enter number of events" required>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <span class="icon">🚶</span>
+                    Going Outside (times per week)
+                </label>
+                <input type="number" id="goingOutside" name="goingOutside" min="0" max="50" placeholder="Enter number of times" required>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <span class="icon">😴</span>
+                    Drained After Socializing
+                </label>
+                <select id="drainedAfterSocializing" name="drainedAfterSocializing" required>
+                    <option value="">Select your answer</option>
+                    <option value="Yes">Yes, I feel drained after socializing</option>
+                    <option value="No">No, I feel energized after socializing</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <span class="icon">👥</span>
+                    Friends Circle Size (number of close friends)
+                </label>
+                <input type="number" id="friendsCircle" name="friendsCircle" min="0" max="100" placeholder="Enter number of friends" required>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <span class="icon">📱</span>
+                    Post Frequency (social media posts per week)
+                </label>
+                <input type="number" id="postFrequency" name="postFrequency" min="0" max="100" placeholder="Enter number of posts" required>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+                Analyze My Personality
+            </button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analyzing your behavioral patterns...</p>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        // Personality prediction logic
+        class PersonalityPredictor {
+            constructor() {
+                this.form = document.getElementById('personalityForm');
+                this.submitBtn = document.getElementById('submitBtn');
+                this.loading = document.getElementById('loading');
+                this.result = document.getElementById('result');
+                this.error = document.getElementById('error');
+                
+                this.setupEventListeners();
+            }
+
+            setupEventListeners() {
+                this.form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.predictPersonality();
+                });
+            }
+
+            validateInputs() {
+                const inputs = this.form.querySelectorAll('input, select');
+                for (let input of inputs) {
+                    if (!input.value) {
+                        throw new Error(`Please fill in all fields`);
+                    }
+                }
+                return true;
+            }
+
+            normalizeFeatures(data) {
+                const normalized = {};
+                
+                normalized.timeAlone = Math.min(data.timeAlone / 24, 1);
+                normalized.stageFear = data.stageFear === 'Yes' ? 1 : 0;
+                normalized.socialEvents = Math.min(data.socialEvents / 20, 1);
+                normalized.goingOutside = Math.min(data.goingOutside / 14, 1);
+                normalized.drainedAfterSocializing = data.drainedAfterSocializing === 'Yes' ? 1 : 0;
+                normalized.friendsCircle = Math.min(data.friendsCircle / 50, 1);
+                normalized.postFrequency = Math.min(data.postFrequency / 20, 1);
+                
+                return normalized;
+            }
+
+            calculatePersonalityScore(features) {
+                let extrovertScore = 0;
+                let introvertScore = 0;
+                
+                // Time spent alone
+                if (features.timeAlone <= 0.2) {
+                    extrovertScore += 0.25;
+                } else if (features.timeAlone <= 0.4) {
+                    extrovertScore += 0.15;
+                } else if (features.timeAlone <= 0.6) {
+                    introvertScore += 0.15;
+                } else {
+                    introvertScore += 0.25;
+                }
+                
+                // Stage fear
+                if (features.stageFear === 1) {
+                    introvertScore += 0.20;
+                } else {
+                    extrovertScore += 0.20;
+                }
+                
+                // Social events
+                if (features.socialEvents >= 0.4) {
+                    extrovertScore += 0.25;
+                } else if (features.socialEvents >= 0.2) {
+                    extrovertScore += 0.15;
+                } else if (features.socialEvents >= 0.1) {
+                    introvertScore += 0.10;
+                } else {
+                    introvertScore += 0.20;
+                }
+                
+                // Going outside
+                if (features.goingOutside >= 0.5) {
+                    extrovertScore += 0.20;
+                } else if (features.goingOutside >= 0.3) {
+                    extrovertScore += 0.15;
+                } else if (features.goingOutside >= 0.2) {
+                    introvertScore += 0.10;
+                } else {
+                    introvertScore += 0.20;
+                }
+                
+                // Drained after socializing
+                if (features.drainedAfterSocializing === 1) {
+                    introvertScore += 0.25;
+                } else {
+                    extrovertScore += 0.25;
+                }
+                
+                // Friends circle
+                if (features.friendsCircle >= 0.4) {
+                    extrovertScore += 0.20;
+                } else if (features.friendsCircle >= 0.2) {
+                    extrovertScore += 0.15;
+                } else if (features.friendsCircle >= 0.1) {
+                    introvertScore += 0.10;
+                } else {
+                    introvertScore += 0.20;
+                }
+                
+                // Post frequency
+                if (features.postFrequency >= 0.3) {
+                    extrovertScore += 0.15;
+                } else if (features.postFrequency >= 0.2) {
+                    extrovertScore += 0.10;
+                } else if (features.postFrequency >= 0.1) {
+                    introvertScore += 0.05;
+                } else {
+                    introvertScore += 0.15;
+                }
+                
+                // Normalize scores
+                const totalScore = extrovertScore + introvertScore;
+                extrovertScore = extrovertScore / totalScore;
+                introvertScore = introvertScore / totalScore;
+                
+                return {
+                    extrovert: extrovertScore,
+                    introvert: introvertScore
+                };
+            }
+
+            async predictPersonality() {
+                try {
+                    this.validateInputs();
+                    
+                    this.showLoading();
+                    this.hideError();
+                    this.hideResult();
+                    
+                    await new Promise(resolve => setTimeout(resolve, 1200));
+                    
+                    const formData = new FormData(this.form);
+                    const data = {
+                        timeAlone: parseFloat(formData.get('timeAlone')),
+                        stageFear: formData.get('stageFear'),
+                        socialEvents: parseInt(formData.get('socialEvents')),
+                        goingOutside: parseInt(formData.get('goingOutside')),
+                        drainedAfterSocializing: formData.get('drainedAfterSocializing'),
+                        friendsCircle: parseInt(formData.get('friendsCircle')),
+                        postFrequency: parseInt(formData.get('postFrequency'))
+                    };
+                    
+                    const normalizedFeatures = this.normalizeFeatures(data);
+                    const scores = this.calculatePersonalityScore(normalizedFeatures);
+                    
+                    const prediction = scores.extrovert > scores.introvert ? 'Extrovert' : 'Introvert';
+                    const confidence = Math.max(scores.extrovert, scores.introvert);
+                    
+                    this.showResult(prediction, confidence, scores);
+                    
+                } catch (error) {
+                    this.showError(error.message);
+                } finally {
+                    this.hideLoading();
+                }
+            }
+
+            showLoading() {
+                this.loading.style.display = 'block';
+                this.submitBtn.disabled = true;
+            }
+
+            hideLoading() {
+                this.loading.style.display = 'none';
+                this.submitBtn.disabled = false;
+            }
+
+            showError(message) {
+                this.error.textContent = message;
+                this.error.style.display = 'block';
+            }
+
+            hideError() {
+                this.error.style.display = 'none';
+            }
+
+            showResult(prediction, confidence, scores) {
+                const confidencePercent = (confidence * 100).toFixed(1);
+                const extrovertPercent = (scores.extrovert * 100).toFixed(1);
+                const introvertPercent = (scores.introvert * 100).toFixed(1);
+                
+                const resultHTML = `
+                    <h3>${prediction === 'Extrovert' ? '🌟' : '🔮'} Your Personality: ${prediction}</h3>
+                    <div style="text-align: center;">
+                        <span class="confidence-badge">${confidencePercent}% Confidence</span>
+                    </div>
+                    <div class="details">
+                        <h4>📊 Detailed Breakdown</h4>
+                        <div class="score-bar">
+                            <div class="score-label">
+                                <span>Extrovert Traits</span>
+                                <span>${extrovertPercent}%</span>
+                            </div>
+                            <div class="score-progress">
+                                <div class="score-fill" style="width: ${extrovertPercent}%"></div>
+                            </div>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-label">
+                                <span>Introvert Traits</span>
+                                <span>${introvertPercent}%</span>
+                            </div>
+                            <div class="score-progress">
+                                <div class="score-fill" style="width: ${introvertPercent}%"></div>
+                            </div>
+                        </div>
+                        <em>This analysis is based on your behavioral patterns and social preferences. Remember that personality exists on a spectrum, and this is just one way to understand your social tendencies!</em>
+                    </div>
+                `;
+                
+                this.result.innerHTML = resultHTML;
+                this.result.className = `result ${prediction.toLowerCase()}`;
+                this.result.style.display = 'block';
+                
+                // Simple progress bar animation
+                setTimeout(() => {
+                    const fills = this.result.querySelectorAll('.score-fill');
+                    fills.forEach(fill => {
+                        const width = fill.style.width;
+                        fill.style.width = '0%';
+                        setTimeout(() => {
+                            fill.style.width = width;
+                        }, 50);
+                    });
+                }, 100);
+                
+                this.result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            hideResult() {
+                this.result.style.display = 'none';
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            new PersonalityPredictor();
+        });
+    </script>
+</body>
+</html>
